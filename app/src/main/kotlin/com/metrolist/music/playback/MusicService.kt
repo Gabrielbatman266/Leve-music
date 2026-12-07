@@ -3996,6 +3996,14 @@ class MusicService :
                             )
                         }
 
+                        is com.metrolist.innertubex.extraction.StreamResolveException -> {
+                            throw PlaybackException(
+                                LevePlaybackErrors.message(throwable),
+                                throwable,
+                                PlaybackException.ERROR_CODE_REMOTE_ERROR,
+                            )
+                        }
+
                         else -> {
                             throw PlaybackException(
                                 getString(R.string.error_unknown),
