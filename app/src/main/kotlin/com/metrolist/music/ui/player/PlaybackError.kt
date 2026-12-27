@@ -251,6 +251,12 @@ private fun buildPlaybackErrorReport(
         error.causeChain().forEachIndexed { index, cause ->
             appendLine("[$index] ${cause.javaClass.name}: ${cause.message ?: "(no message)"}")
         }
+        com.metrolist.music.playback.LevePlaybackErrors.attempts(error).takeIf { it.isNotEmpty() }?.let { attempts ->
+            appendLine()
+            appendLine("YouTube attempts")
+            appendLine("----------------")
+            attempts.forEach(::appendLine)
+        }
         appendLine()
         appendLine("Stack trace")
         appendLine("-----------")

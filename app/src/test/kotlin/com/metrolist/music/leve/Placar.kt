@@ -10,19 +10,21 @@ object Placar {
     }
 
     @Synchronized
-    fun check(level: Int, area: String, name: String, ok: Boolean, detail: String) {
-        val clean = detail.replace('\t', ' ').replace('\n', ' ').take(400)
+    fun check(level: Int, area: String, name: String, ok: Boolean, detail: String, skipped: Boolean = false) {
+        val clean = detail.replace('\t', ' ').replace('\n', ' ').take(1500)
         val n = name.replace('\t', ' ').replace('\n', ' ')
-        out.appendText("$level\t$area\t$n\t${if (ok) "PASS" else "FAIL"}\t$clean\n")
-        println((if (ok) "  ✔ " else "  ✘ ") + "N$level [$area] $name — $clean")
+        val tag = if (skipped) "SKIP" else if (ok) "PASS" else "FAIL"
+        out.appendText("$level\t$area\t$n\t$tag\t$clean\n")
+        println((if (skipped) "  ~ " else if (ok) "  ✔ " else "  ✘ ") + "N$level [$area] $name — $clean")
     }
 
     /** Roda a verificação; exceção = falha (o resto continua). Devolver "FAIL:..." também é falha. */
     fun run(level: Int, area: String, name: String, block: () -> String?) {
         try {
             val d = block()
+            val skipped = d?.startsWith("SKIP:") == true
             val ok = d == null || !d.startsWith("FAIL:")
-            check(level, area, name, ok, d?.removePrefix("FAIL:") ?: "ok")
+            check(level, area, name, ok, d?.removePrefix("FAIL:")?.removePrefix("SKIP:") ?: "ok", skipped)
         } catch (t: Throwable) {
             var r: Throwable = t
             while (r.cause != null && r.cause !== r) r = r.cause!!
@@ -32,6 +34,9 @@ object Placar {
     }
 
     fun fail(why: String) = "FAIL:$why"
+
+    /** Não deu pra testar aqui (ex.: YouTube bloqueia IP de servidor). Não conta como passou nem falhou. */
+    fun skip(why: String) = "SKIP:$why"
 
     fun budget(what: String, value: Double, max: Double, unit: String): String {
         val d = String.format(Locale.ROOT, "%s %.1f %s (limite %.0f)", what, value, unit, max)

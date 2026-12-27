@@ -72,6 +72,8 @@ object InnerTubeXPlayer {
                     allowHls = false,
                     allowSabr = false,
                     allowBoundedRange = allowBoundedRange,
+                    // Leve: o YouTube deixou vários vídeos só com URL direta (progressiva); sem isso dava "unavailable"
+                    allowProgressive = true,
                 )
             val excludedClients = failedStreamClients(videoId)
             val stream =
@@ -112,7 +114,7 @@ object InnerTubeXPlayer {
         try {
             val hints =
                 ContentHints(wantVideo = true, maxVideoHeight = maxHeight)
-                    .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
+                    .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true, allowProgressive = true)
             val stream =
                 requireNotNull(
                     bundle().extractor.extract(

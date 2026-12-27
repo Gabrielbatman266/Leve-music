@@ -221,6 +221,13 @@ private class LeveYTBridge(private val onToast: (String) -> Unit) {
 }
 
 /** Vídeo aberto agora (também em /shorts/, /live/, youtu.be/…). */
+/** Página inicial do YouTube (onde o voltar deve sair pro Leve). */
+internal fun isYouTubeHome(url: String?): Boolean {
+    if (url.isNullOrBlank()) return true
+    val path = runCatching { java.net.URI(url.trim()).path }.getOrNull() ?: return false
+    return path.isEmpty() || path == "/" || path == "/feed/home"
+}
+
 private fun videoIdOf(url: String?): String? = com.metrolist.music.utils.LeveYouTubeLinks.videoId(url)
 
 private val WebThemeKey = androidx.datastore.preferences.core.stringPreferencesKey("leveWebTheme")
@@ -479,7 +486,11 @@ fun LeveYouTubeWebScreen(startVideoId: String?) {
         }
     }
 
-    BackHandler(enabled = menuOpen || fullscreenView != null || webView.canGoBack()) {
+    // Vídeo aberto pelo Leve: voltar já retorna pro Leve. Na aba YouTube: volta páginas até a inicial e depois sai.
+    val openedFromLeve = startVideoId != null
+    val onYouTubeHome = remember(currentUrl) { isYouTubeHome(currentUrl) }
+    val webBack = !openedFromLeve && !onYouTubeHome && webView.canGoBack()
+    BackHandler(enabled = menuOpen || fullscreenView != null || webBack) {
         when {
             menuOpen -> menuOpen = false
             fullscreenView != null -> {
